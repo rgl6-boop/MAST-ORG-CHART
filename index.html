@@ -1,535 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MAST — Org Chart</title>
+<meta charset="utf-8">
+<title>NÖRDIQ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="NÖRDIQ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&display=swap">
 <style>
-  :root{
-    --ink:#1b2430;
-    --ink-soft:#5b6674;
-    --line:#d9dee5;
-    --paper:#fbfaf7;
-    --card:#ffffff;
-    --accent:#0f5f4f;
-    --accent-soft:#e4f0ec;
-    --amber:#a8631c;
-    --amber-soft:#faf1e4;
-    --vacant:#9aa3ad;
-    --focus:#0f5f4f;
-    --shadow: 0 1px 2px rgba(20,30,40,0.06), 0 1px 1px rgba(20,30,40,0.04);
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family: "Iowan Old Style","Georgia","Source Serif Pro",serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px;}
-
-  header.top{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px 24px;
-    border-bottom:2px solid var(--ink);
-    padding-bottom:14px;
-    margin-bottom:6px;
-  }
-  .brand{
-    display:flex;
-    align-items:center;
-    gap:12px;
-  }
-  .brand img{
-    width:40px;
-    height:40px;
-    display:block;
-  }
-  header.top h1{
-    font-family:"Iowan Old Style","Georgia",serif;
-    font-weight:600;
-    font-size:26px;
-    letter-spacing:0.2px;
-    margin:0;
-  }
-  header.top .meta{
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:11.5px;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-  }
-
-  .toolbar{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    align-items:center;
-    margin:18px 0 22px;
-    font-family:"Helvetica Neue",Arial,sans-serif;
-  }
-  .toolbar input[type=text]{
-    flex:1 1 260px;
-    padding:9px 12px;
-    border:1px solid var(--line);
-    border-radius:6px;
-    font-size:14px;
-    background:var(--card);
-    color:var(--ink);
-  }
-  .toolbar input[type=text]:focus{
-    outline:2px solid var(--focus);
-    outline-offset:1px;
-  }
-  .toolbar button{
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:12.5px;
-    letter-spacing:0.02em;
-    padding:9px 13px;
-    border-radius:6px;
-    border:1px solid var(--line);
-    background:var(--card);
-    color:var(--ink);
-    cursor:pointer;
-  }
-  .toolbar button:hover{border-color:var(--accent);color:var(--accent);}
-  .toolbar button:focus-visible, a:focus-visible, .node-row:focus-visible{
-    outline:2px solid var(--focus);
-    outline-offset:2px;
-  }
-  #matchCount{
-    font-size:12px;
-    color:var(--ink-soft);
-    min-width:70px;
-  }
-
-  .legend{
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:11.5px;
-    color:var(--ink-soft);
-    display:flex;
-    gap:16px;
-    flex-wrap:wrap;
-    margin-bottom:18px;
-  }
-  .legend span.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;}
-  .dot.lead{background:var(--accent);}
-  .dot.ea{background:var(--amber);}
-  .dot.vacant{background:var(--vacant);}
-
-  ul.tree, ul.tree ul{
-    list-style:none;
-    margin:0;
-    padding-left:22px;
-  }
-  ul.tree{padding-left:0;}
-  ul.tree li{
-    position:relative;
-    margin:0;
-  }
-  ul.tree ul{
-    border-left:1px solid var(--line);
-    margin-left:9px;
-  }
-  ul.tree li::before{
-    content:"";
-  }
-
-  .node{
-    margin:5px 0;
-  }
-  .node-row{
-    display:flex;
-    align-items:flex-start;
-    gap:8px;
-    cursor:pointer;
-    padding:6px 10px 6px 8px;
-    border-radius:7px;
-    border:1px solid transparent;
-    background:var(--card);
-    box-shadow:var(--shadow);
-  }
-  .node-row:hover{border-color:var(--line);}
-  .node-row.leaf{cursor:default;box-shadow:none;background:transparent;border:none;padding-left:8px;}
-  .node-row.leaf:hover{background:var(--accent-soft);}
-
-  .twisty{
-    flex:0 0 16px;
-    width:16px;height:16px;
-    display:flex;align-items:center;justify-content:center;
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:11px;
-    color:var(--ink-soft);
-    margin-top:2px;
-    user-select:none;
-    transition:transform .15s ease;
-  }
-  .node-row.collapsed .twisty{transform:rotate(-90deg);}
-  .node-row.no-children .twisty{visibility:hidden;}
-  .node-row.collapsed ~ ul.tree{display:none;}
-
-  .ntext{flex:1;min-width:0;}
-  .nname{
-    font-weight:600;
-    font-size:15px;
-    color:var(--ink);
-  }
-  .nname.vacant{color:var(--vacant);font-style:italic;font-weight:500;}
-  .ntitle{
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:11.5px;
-    color:var(--ink-soft);
-    margin-top:1px;
-  }
-  .badge{
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:10px;
-    letter-spacing:0.03em;
-    color:var(--accent);
-    background:var(--accent-soft);
-    border-radius:4px;
-    padding:1px 6px;
-    margin-left:6px;
-    white-space:nowrap;
-  }
-
-  .ea-row{
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:12px;
-    color:var(--amber);
-    background:var(--amber-soft);
-    display:inline-flex;
-    align-items:baseline;
-    gap:5px;
-    border-radius:5px;
-    padding:2px 8px;
-    margin:3px 0 2px 32px;
-  }
-  .ea-row .ea-title{color:#8a6b3f;font-size:10.5px;}
-
-  .members-box{
-    margin:4px 0 6px 32px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:4px 8px;
-  }
-  .member-chip{
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:11.5px;
-    background:#f1f3f4;
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:2px 9px;
-    color:var(--ink);
-    white-space:nowrap;
-  }
-  .member-chip .mtitle{color:var(--ink-soft);font-size:10px;margin-left:4px;}
-
-  mark{
-    background:#ffe8a3;
-    color:inherit;
-    border-radius:2px;
-    padding:0 1px;
-  }
-
-  .hidden{display:none !important;}
-
-  footer{
-    margin-top:40px;
-    padding-top:14px;
-    border-top:1px solid var(--line);
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    font-size:11px;
-    color:var(--ink-soft);
-  }
-
-  @media print{
-    .toolbar, .legend, footer{display:none;}
-    ul.tree ul{border-left:1px solid #ccc;}
-    .node-row{box-shadow:none;border:1px solid #ddd;}
-  }
+  :root{color-scheme:dark}
+  html,body{margin:0;height:100%;background:#0b0b0c;color:#fff;font-family:"Jost","Futura","Century Gothic",system-ui,sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
+  b{font-size:40px;letter-spacing:.14em;font-weight:600}
+  span{font-size:14px;color:#8c8c94;text-transform:lowercase;letter-spacing:.04em}
+  p{color:#b0b0b8;font-size:14px;margin:18px 0 0;max-width:320px;line-height:1.5}
+  a.btn,button.btn{border:0;font:inherit;cursor:pointer;margin-top:8px;display:inline-block;background:#fff;color:#000;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600}
+  .bar{width:120px;height:3px;background:linear-gradient(90deg,#7fa363,#e8962a,#c86a50,#2f6fd1)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <img src="data:image/png;base64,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cHAw2rdv/0ytrBIqlQoDBgwQnmJacqHjWd7L0uDi4oIuXboIFw14nsexY8ewa9cuq90BQaxP9qFlMpnAP+LBemIcx+G1117DnDlz4OfnZxFcV69excKFC58416jkCtmqVassWmW2trYYPHgw+vbta1FfyrKzs7F//37hZm57e3u88847L3Sjr7+/P9544w2hBZueno7du3c/c8v1ZXAch7feesvi89TpdFiyZAmio6OFG79JxSL70HoeSqUS7du3x4wZMyymQpjNZhw5cgQzZszAgwcPxLuBMYaTJ0/iu+++Q0ZGhtCyUyqV6N27N0aPHv1c3arydvHiRZw+fdrixuhWrVo9VyurhJ2dHTp16iRM7TCbzdi3b5/Vnn1et25d9O3bVwjcktbznDlz8NVXX+HevXvP1BIn8lGpQgvFXZpu3brhww8/hKOjo7DdaDRi9+7dWLJkicU3NCuelDp16lT8888/FoHVtm1bfP755xaTWKXOZDJh/fr1wtqRarUa7dq1sxgbeh4lk3kDAgKE9yAlJQWRkZFWaW1ptVoMHToUrVq1ErqJjDFkZmYiMjISQ4cOxZ49e5Cfn/9MLXIifZUutFB85WvAgAEYOHCgxRVFnuexdetW/PLLLzAYDGCM4datWwgPD7dY5EGlUqFZs2aYNWuWRfDJwalTp3D48GGguHvl4eGBzp07v9RMcnd3d/Ts2dPiIsfOnTutNrbl5eWFTz/9FO3atYNWqxWuJprNZly6dAkjRozAkCFDsHr1aly4cAFZWVlWCVRSNiplaKF48clx48ahb9++wuA5YwxZWVmIjIxETEwMEhMT8fXXX+PcuXNCYHEch5o1ayIiIgL169cX/VRpy8/Px7p165CXlyf8Ph07dkS9evXEVZ+LUqlEt27dhIscjDHk5ORg27ZtVpnsyXEc6tati0WLFmHgwIFwdHS0GLMsLCzEkSNHMG/ePIwaNQoTJ05EZGQkTp06hfT0dJjNZupCykilDS0UT4WYO3cu2rdvL7QSGGNISkrClClTMGXKFGzfvt1iakOVKlXw6aefonXr1pJ9asPjXLx4EceOHRP+7uzsjPfee++FBuDFvL298d5771nc/nP48GHcuXPHol5Z4TgOfn5+mDNnDj777DN4e3tDUbwMGIo/1/z8fMTGxiImJgbz58/H22+/jR49euCjjz5CdHQ0bt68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" alt="MAST Productions logo">
-      <h1>MAST — Consolidated Org Chart</h1>
-    </div>
-    <div class="meta">Steering → General Management → Departments</div>
-  </header>
-
-  <div class="toolbar">
-    <input type="text" id="search" placeholder="Search a name or title…" aria-label="Search the org chart">
-    <span id="matchCount"></span>
-    <button id="expandAll">Expand all</button>
-    <button id="collapseAll">Collapse all</button>
-    <button id="printBtn">Print / Save as PDF</button>
-  </div>
-
-  <div class="legend">
-    <span><span class="dot lead"></span>Department / team lead</span>
-    <span><span class="dot ea"></span>Executive assistant</span>
-    <span><span class="dot vacant"></span>Vacant role</span>
-  </div>
-
-  <div id="chart"></div>
-
-  <footer>
-    Built from consolidated screenshots supplied by the user. Some names appear under more than one heading where the source
-    chart showed a shared EA or dual role (e.g. regional EAs supporting several territories) — these are reproduced as shown,
-    not de-duplication errors. Roles marked <em>-vacant-</em> were shown as open positions in the source chart.
-  </footer>
-</div>
-
+<main>
+  <b>NÖRDIQ</b><span>borg&amp;overström</span><div class="bar"></div>
+  <p id="msg">Opening NÖRDIQ…</p>
+  <button class="btn" id="install" hidden>Install NÖRDIQ</button>
+  <a class="btn" id="go" href="#">Open NÖRDIQ</a>
+  <p id="how" hidden style="font-size:13px"></p>
+  <p style="font-size:12px;color:#76767e">Sign in with your Borg &amp; Overström Google account.</p>
+</main>
 <script>
-const ORG_DATA = {"name": "Steering", "title": "", "ea": [], "members": [{"name": "Bill Baker", "title": ""}, {"name": "John Suckling", "title": ""}, {"name": "Roger Joyce", "title": ""}], "children": [{"name": "Steering EAs", "title": "(team)", "ea": [], "members": [{"name": "Rinah Vellacott", "title": ""}, {"name": "Ebony Pugh", "title": ""}], "children": [], "vacant": false}, {"name": "General Management", "title": "", "ea": [{"name": "Candace Devenish", "title": "General Management EA - 2IC"}, {"name": "Tamar Kennard", "title": "General Management EA"}], "members": [{"name": "Jason Bennett", "title": ""}, {"name": "David Rowland", "title": ""}], "children": [{"name": "Global Talent & New Content", "title": "Department", "ea": [], "members": [], "children": [{"name": "Hans Mitchell", "title": "Global Talent & New Content Lead", "ea": [{"name": "Alberta Browning", "title": "New Content EA"}, {"name": "Kelsey McMullan", "title": "Global Talent & New Content EA"}], "members": [], "children": [{"name": "Albert Boakes", "title": "Global Stream Lead", "ea": [{"name": "Molly Lewis", "title": "Global Stream Lead EA"}], "members": [], "children": [{"name": "Crawford Palmer", "title": "Jazz Stream Lead", "ea": [{"name": "-vacant-", "title": "Jazz Stream EA"}], "members": [], "children": [], "vacant": false}, {"name": "Josh Pollard", "title": "Hymn & Gospel Stream Lead", "ea": [{"name": "Vienna Barnes", "title": "Hymn & Gospel Stream EA"}], "members": [], "children": [], "vacant": false}, {"name": "Matthew Gardiner", "title": "Piano Instrumental Stream Lead", "ea": [{"name": "Saskia Harmer", "title": "Piano Instrumental Stream EA"}], "members": [], "children": [], "vacant": false}, {"name": "Timeless / Country Stream Lead", "title": "(team)", "ea": [{"name": "-vacant-", "title": "Timeless / Country Stream EA"}], "members": [{"name": "Kieron Morris", "title": ""}, {"name": "Gavin Haughton", "title": ""}], "children": [], "vacant": false}, {"name": "Albert Boakes", "title": "Rock / Funk / Blues Stream Lead", "ea": [{"name": "Jessamy Allaway", "title": "Rock / Funk / Blues Stream EA"}], "members": [], "children": [], "vacant": false}, {"name": "Lloyd Buchner", "title": "Originals Stream Lead", "ea": [], "members": [{"name": "Montgomery Vellacott", "title": "AI Instrumentals Coordinator"}, {"name": "Chanel Craddock", "title": "Originals Stream"}, {"name": "Keagan Ovenden", "title": "Originals Follow Up"}, {"name": "Blake Currie", "title": "Originals Stream Deputy"}, {"name": "Ciana Larsen", "title": "Originals Production Support"}], "children": [{"name": "Originals Team EA", "title": "(team)", "ea": [], "members": [{"name": "Roxana McGregor", "title": ""}, {"name": "Charmaine Dunlop", "title": ""}, {"name": "Xenia Hutchins", "title": ""}, {"name": "Mystique Macdonald", "title": ""}, {"name": "Tayla Lawrence", "title": ""}, {"name": "Ashelyn Rooch", "title": ""}, {"name": "Annie Walker", "title": ""}, {"name": "Dakota Lyon", "title": ""}, {"name": "Hermione Smith", "title": ""}, {"name": "Darcie Stanton", "title": ""}], "children": [], "vacant": false}], "vacant": false}, {"name": "Caleb Harvey", "title": "Popular Stream Lead", "ea": [{"name": "Emily Worrod", "title": "Popular Stream EA"}], "members": [], "children": [], "vacant": false}, {"name": "Jorge Boakes", "title": "Modern Stream Lead", "ea": [{"name": "Tequila Jones", "title": "Modern Stream EA"}], "members": [], "children": [], "vacant": false}, {"name": "Fraser Carlyon", "title": "Piano Vocal Guitar Collaborations Lead", "ea": [{"name": "Brooklyn Saltmarsh", "title": "Piano Vocal Guitar Collaborations EA"}], "members": [], "children": [], "vacant": false}, {"name": "Miles Cantley", "title": "Vocal Groups & Childrens Stream Lead", "ea": [{"name": "Bryony Harris", "title": "Vocal Groups & Childrens Stream EA"}], "members": [], "children": [], "vacant": false}], "vacant": false}, {"name": "Mitchell Hynd", "title": "Global Collaborations Lead", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Darryl Wells", "title": "Global Talent Lead", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Lionel Bricknell", "title": "Global SAB Lead", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Riordan McMullan", "title": "Global Albums Lead", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Ryan Trevvett", "title": "Global Lead - Mast Academy", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": false}], "vacant": false}, {"name": "Global Approval & Planning", "title": "Department", "ea": [], "members": [], "children": [{"name": "Jotham Grace", "title": "Global Approval & Planning Lead", "ea": [{"name": "Ketsia Hart", "title": "Global Approval & Planning EA"}], "members": [], "children": [{"name": "Lyrics Approval Team", "title": "(team)", "ea": [], "members": [{"name": "Ketsia Hurrell", "title": ""}, {"name": "Chelsea Tregenza", "title": ""}, {"name": "Charlise Evershed", "title": ""}], "children": [], "vacant": false}], "vacant": false}], "vacant": false}, {"name": "Global Production", "title": "Department", "ea": [], "members": [], "children": [{"name": "Murray Price", "title": "Global Production Lead", "ea": [{"name": "Queenie Calder", "title": "Global Production EA"}, {"name": "Roma Lyon", "title": "Global Production EA"}], "members": [], "children": [{"name": "Mark Railton", "title": "AMER Production Lead", "ea": [{"name": "Twyla Haughton", "title": "AMER Sub-Regional Production EA"}, {"name": "Raelyn McElwee", "title": "AMER Sub-Regional Production EA"}, {"name": "Carlee McAbery", "title": "AMER Sub-Regional Production EA"}], "members": [], "children": [{"name": "Truan Bidmead", "title": "AMER Sub-Regional Production Team Lead", "ea": [], "members": [], "children": [{"name": "Toby Taylor", "title": "AMER Sub-Regional Production Team Leader", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Clayton Arnot", "title": "AMER Sub-Regional Production Team Lead", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": false}], "vacant": false}, {"name": "Jon Rose", "title": "ANZ Production Lead", "ea": [{"name": "Quincy Smith", "title": "ANZ Production Lead EA"}], "members": [], "children": [{"name": "Liam Slack", "title": "ANZ New South Wales Production Lead", "ea": [{"name": "Tierney Pridham", "title": "ANZ NSW Production EA"}], "members": [{"name": "Gavan Lindqvist", "title": "ANZ NSW Albury Campus Support"}, {"name": "Romain Draffin", "title": "ANZ NSW Armidale Campus Support"}, {"name": "Huxley Kennard", "title": "ANZ NSW Condobolin Campus Support"}, {"name": "Todd Spence", "title": "ANZ NSW Goulburn Campus Support"}, {"name": "Kurt Wilson", "title": "ANZ NSW Illawarra Campus Support"}, {"name": "Gavan Lindqvist", "title": "ANZ NSW Lecton Campus Support"}, {"name": "Carl Trimmer", "title": "ANZ NSW Maitland Campus Support"}, {"name": "Charlie Stead", "title": "ANZ NSW Mount Victoria Campus Support"}, {"name": "Charlie Stead", "title": "ANZ NSW Orange Campus Support"}, {"name": "Patrick Sanderson", "title": "ANZ NSW Sydney Campus Support"}, {"name": "Gavan Lindqvist", "title": "ANZ NSW Wagga Wagga Campus Support"}], "children": [], "vacant": false}, {"name": "Brinsley Attwood", "title": "ANZ Queensland Production Lead", "ea": [{"name": "Chiquita Ovenden", "title": "ANZ Queensland Production EA"}], "members": [{"name": "Braxton Parker", "title": "ANZ QLD Brisbane Campus Support"}, {"name": "Rick Menzies", "title": "ANZ QLD Maryborough Campus Support"}, {"name": "Jett Collett", "title": "ANZ QLD Nambour Campus Support"}, {"name": "Bradyn Mauger", "title": "ANZ QLD Toowoomba Campus Support"}], "children": [], "vacant": false}, {"name": "Scott Grace", "title": "ANZ South Australia Production Lead", "ea": [{"name": "Zuri Richardson", "title": "ANZ Production EA"}, {"name": "Chiquita Ovenden", "title": "ANZ South Australia Production EA"}], "members": [{"name": "Scott Braden", "title": "ANZ SA Adelaide Campus Support"}], "children": [], "vacant": false}, {"name": "Jon Rose", "title": "ANZ Tasmania Production Lead", "ea": [{"name": "Chiquita Ovenden", "title": "ANZ Tasmain Production EA"}], "members": [{"name": "Justin Shedden", "title": "ANZ TAS Hobart Campus Support"}, {"name": "Garth Ellis", "title": "ANZ TAS Launceston Campus Support"}], "children": [], "vacant": false}, {"name": "Wayde Buchner", "title": "ANZ Victoria Production Lead", "ea": [{"name": "Tierney Pridham", "title": "ANZ Victoria Production Lead EA"}], "members": [{"name": "Denley Harris", "title": "ANZ VIC Bairnsdale Campus Support"}, {"name": "Benjy Macmillan", "title": "ANZ VIC Bendigo Campus Support"}, {"name": "Frazer Williams", "title": "ANZ VIC Berwick Campus Support"}, {"name": "Bruno Urquhart", "title": "ANZ VIC Hamilton Campus Support"}, {"name": "Micah Thomas", "title": "ANZ VIC Molton Campus Support"}, {"name": "Denver Rowland", "title": "ANZ VIC Molton Campus Support"}, {"name": "Jonti Buchner", "title": "ANZ VIC Nathalia Campus Support"}, {"name": "Connor Eagle", "title": "ANZ VIC Swan Hill Campus Support"}], "children": [], "vacant": false}, {"name": "Zeb Morren", "title": "ANZ Western Australia Production Lead", "ea": [{"name": "Chiquita Ovenden", "title": "ANZ Western Australia Production EA"}], "members": [{"name": "-vacant-", "title": "ANZ WA Albany Campus Support"}, {"name": "Spencer Davies", "title": "ANZ WA Cunderdin Campus Support"}, {"name": "-vacant-", "title": "ANZ WA Dalwallinu Campus Support"}, {"name": "-vacant-", "title": "ANZ WA Gnowangerup Campus Support"}], "children": [{"name": "Curtis Morren", "title": "ANZ WA Perth Campus Support", "ea": [], "members": [{"name": "Oscar Fawkes", "title": "ANZ WA Kalamunda Campus Production Support"}, {"name": "Ryder Draffin", "title": "ANZ WA Perth Campus Production Support"}], "children": [], "vacant": false}, {"name": "Braden Forrest", "title": "ANZ NI Auckland Campus Support", "ea": [], "members": [{"name": "Judah Heath", "title": "Auckland Campus Production Support"}], "children": [], "vacant": false}], "vacant": false}, {"name": "Stirling Smith", "title": "ANZ North Island Production Lead", "ea": [{"name": "Molly Lewis", "title": "ANZ North Island Production EA"}], "members": [{"name": "Curtis Morren", "title": "ANZ WA Perth Campus Support"}, {"name": "Braden Forrest", "title": "ANZ NI Auckland Campus Support"}, {"name": "Albert Vigis", "title": "ANZ NI Gisborne Campus Support"}, {"name": "Wade Dunn", "title": "ANZ NI Hamilton Campus Support"}, {"name": "Cooper Raikes", "title": "ANZ NI Hastings Campus Support"}, {"name": "Kent Wycherley", "title": "ANZ NI Hawera Campus Support"}, {"name": "Wesley Beatson", "title": "ANZ SI Blenheim Campus Support"}, {"name": "-vacant-", "title": "ANZ SI Dunedin Campus Support"}, {"name": "-vacant-", "title": "ANZ SI Gore Campus Support"}, {"name": "Oscar Fawkes", "title": "ANZ WA Kalamunda Campus Production Support"}, {"name": "Judah Heath", "title": "Auckland Campus Production Support"}, {"name": "Ashley Boon", "title": "ANZ NI Konikori Campus Support"}, {"name": "Glenn Wearmouth", "title": "ANZ NI Msungatunto Campus Support"}, {"name": "Jack Barnes", "title": "ANZ NI Palmerston North Campus Support"}, {"name": "Oliver McLean", "title": "ANZ NI Wellington Campus Support"}, {"name": "Granger Field", "title": "ANZ SI Nelson Campus Support"}, {"name": "Tuscan Rice", "title": "ANZ SI Rangiora Campus Support"}, {"name": "Royal McLean", "title": "ANZ SI Timaru Campus Support"}, {"name": "Ryder Draffin", "title": "ANZ WA Perth Campus Production Support"}], "children": [], "vacant": false}, {"name": "Barnaby McLean", "title": "ANZ South Island Production Lead", "ea": [{"name": "Molly Lewis", "title": "ANZ South Island Production EA"}], "members": [{"name": "-vacant-", "title": "ANZ SI Dunedin Campus Support"}, {"name": "-vacant-", "title": "ANZ SI Gore Campus Support"}, {"name": "Charlie Petrie", "title": "ANZ SI Greymouth Campus Support"}, {"name": "Tuscan Rice", "title": "ANZ SI Rangiora Campus Support"}, {"name": "Royal McLean", "title": "ANZ SI Timaru Campus Support"}, {"name": "-vacant-", "title": "ANZ SI Westport Campus Support"}], "children": [], "vacant": false}], "vacant": false}, {"name": "Keelan Tunley", "title": "EUK Production Lead", "ea": [{"name": "Alexia Brown", "title": "EUK Production Lead EA"}], "members": [], "children": [{"name": "Riley Dunham", "title": "EUK East Anglia Production Lead", "ea": [{"name": "-vacant-", "title": "EUK East Anglia Production EA"}], "members": [{"name": "Grant Woodcock", "title": "EUK EA Colchester Campus Support"}, {"name": "Arnie Goodenough", "title": "EUK EA Swaffham Campus Support"}], "children": [], "vacant": false}, {"name": "Jesse Taylor", "title": "EUK South East Production Lead", "ea": [], "members": [], "children": [{"name": "Natalia Temple", "title": "EUK South East Production Lead", "ea": [], "members": [{"name": "William Carron", "title": "EUK SE Hindhead Campus Support"}, {"name": "Harry Railton", "title": "EUK SE Kenley Campus Support"}, {"name": "Ainsley Campbell", "title": "EUK SE Maidstone Campus Support"}], "children": [], "vacant": false}], "vacant": false}, {"name": "Brandon Smith", "title": "EUK South West Production Lead", "ea": [{"name": "Bryony Wheatcroft", "title": "EUK SW Production EA"}], "members": [{"name": "Denver Smith", "title": "EUK SW Bristol Campus Support"}, {"name": "Edward Bosley", "title": "EUK SW Plymouth Campus Support"}, {"name": "Harry Diffey", "title": "EUK SW Salisbury Campus Support"}, {"name": "Marshall Hill", "title": "EUK SW Swansea Campus Support"}, {"name": "Lyndon Tomkins", "title": "EUK SW Tewkesbury Campus Support"}], "children": [], "vacant": false}, {"name": "Charlie Shaw", "title": "EUK North West Production Lead", "ea": [{"name": "Courtney Thomas", "title": "EUK NW Production EA"}], "members": [{"name": "Darwyn Rabey", "title": "EUK NW Caledonia North Campus Support"}, {"name": "Leigh Palmer", "title": "EUK NW Caledonia South Campus Support"}, {"name": "Shane Parsons", "title": "EUK NW Knockloughrim Campus Support"}, {"name": "Mitchell Harrison", "title": "EUK NW Lancastor Campus Support"}, {"name": "-vacant-", "title": "EUK NW Newry Campus Support"}, {"name": "Ronan Paynter", "title": "EUK NW Newtown Campus Support"}, {"name": "Roscoe Boyt", "title": "EUK NW Northwich Campus Support"}], "children": [], "vacant": false}, {"name": "Kieran Dallow", "title": "EUK North East Production Lead", "ea": [{"name": "Lauren Barnes", "title": "EUK North East Production EA"}], "members": [{"name": "Jason Owen", "title": "EUK NE Nottingham Campus Support"}, {"name": "Ross McCreadie", "title": "EUK NE Ridgeway Campus Support"}, {"name": "Kirby Frizelle", "title": "EUK NE York Campus Support"}], "children": [], "vacant": false}, {"name": "Stefan Holmes", "title": "EUK Midlands Production Lead", "ea": [{"name": "-vacant-", "title": "EUK Midlands Production EA"}], "members": [{"name": "Warren Ellis", "title": "EUK MID Atherstone Campus Support"}, {"name": "Jed Norman", "title": "EUK MID Biggleswade Campus Support"}, {"name": "Zach Stedman", "title": "EUK MID Northampton Campus Support"}, {"name": "Derry Lawrence", "title": "EUK MID Reading Campus Support"}], "children": [], "vacant": false}, {"name": "Oskar Fishwick", "title": "EUK Europe Production Lead", "ea": [{"name": "Montana Ingram", "title": "EUK Europe Production EA"}], "members": [{"name": "-vacant-", "title": "EUK EU Albs Campus Support"}, {"name": "-vacant-", "title": "EUK EU Chanas Campus Support"}, {"name": "-vacant-", "title": "EUK EU Copenhagen Campus Support"}, {"name": "-vacant-", "title": "EUK EU Le Chambon Campus Support"}, {"name": "-vacant-", "title": "EUK EU Nyby Campus Support"}, {"name": "-vacant-", "title": "EUK EU Paris Campus Support"}, {"name": "-vacant-", "title": "EUK EU Rome Campus Support"}, {"name": "Chadlin Wells", "title": "EUK EU Sotterbach Campus Support"}, {"name": "-vacant-", "title": "EUK EU The Hague Campus Support"}, {"name": "-vacant-", "title": "EUK EU Toulon Campus Support"}, {"name": "-vacant-", "title": "EUK EU Zurich Campus Support"}], "children": [], "vacant": false}], "vacant": false}, {"name": "Tyler Barnes", "title": "EUK Video Lead", "ea": [], "members": [], "children": [{"name": "Todd Lawrence", "title": "EUK Video Load Support", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": false}, {"name": "Jonas Brodie", "title": "SAB & Collabs PM", "ea": [{"name": "Iola McMullan", "title": "Executive Assistant"}], "members": [], "children": [{"name": "Frazer Lewis", "title": "SAB Follow-Up Manager", "ea": [], "members": [{"name": "Zola Shorto", "title": "Executive Assistant 2IC"}, {"name": "Fontaine Moffit", "title": "Executive Assistant"}], "children": [], "vacant": false}, {"name": "Reuben Joyce", "title": "Collabs Follow-Up Manager", "ea": [], "members": [{"name": "Lauren Pugh", "title": "Collabs Follow-Up EA"}], "children": [], "vacant": false}, {"name": "-vacant-", "title": "SAB Follow-Up Manager", "ea": [], "members": [], "children": [], "vacant": true}], "vacant": false}], "vacant": false}], "vacant": false}, {"name": "Global Mixing & Mastering", "title": "Department", "ea": [], "members": [], "children": [{"name": "Jorge Boakes", "title": "Global Mixing & Mastering Lead", "ea": [{"name": "Ruby Millar", "title": "Global Mixing & Mastering EA"}, {"name": "Ladonna Wearmouth", "title": "Mixing & Mastering Inbox EA"}, {"name": "Zoe Thomas", "title": "Mastering Allocation EA"}, {"name": "Kiarna Suckling", "title": "Global Mixing & Mastering EA"}], "members": [], "children": [{"name": "Atarah Cooper", "title": "Global Audio EA", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Editing EA", "title": "(team)", "ea": [], "members": [{"name": "Charlise Evershed", "title": ""}, {"name": "Vienna Barnes", "title": ""}], "children": [{"name": "Editing Team", "title": "(team)", "ea": [], "members": [{"name": "Lionel Bricknell", "title": ""}, {"name": "Wesley Carlyon", "title": ""}, {"name": "Jotham Grace", "title": ""}], "children": [], "vacant": false}], "vacant": false}, {"name": "Sounding Board EA", "title": "(team)", "ea": [], "members": [{"name": "Casey Thomas", "title": ""}, {"name": "Iola McMullan", "title": ""}, {"name": "Montana Chirnside", "title": ""}], "children": [{"name": "Sounding Board", "title": "(team)", "ea": [], "members": [{"name": "Brennan Kirkpatrick", "title": ""}, {"name": "Weston MacKinnon", "title": ""}, {"name": "Ryan Renton", "title": ""}, {"name": "Luke Renton", "title": ""}, {"name": "Oskar Fishwick", "title": ""}, {"name": "Wesley Carlyon", "title": ""}, {"name": "Jotham Grace", "title": ""}], "children": [], "vacant": false}], "vacant": false}, {"name": "Mixing EA", "title": "(team)", "ea": [], "members": [{"name": "Kasia Lovell", "title": ""}, {"name": "Shaelyn Tunley", "title": ""}], "children": [{"name": "Mixing Team", "title": "(team)", "ea": [], "members": [{"name": "Brennan Kirkpatrick", "title": ""}, {"name": "Joel Bricknell", "title": ""}, {"name": "Josh How", "title": ""}, {"name": "Orwin White", "title": ""}, {"name": "Oskar Fishwick", "title": ""}, {"name": "Ryan Renton", "title": ""}, {"name": "Weston MacKinnon", "title": ""}, {"name": "Jotham Grace", "title": ""}], "children": [], "vacant": false}], "vacant": false}, {"name": "Tegan Chippindall", "title": "Mastering EA", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": false}], "vacant": false}, {"name": "Global Trove & Ops", "title": "Department", "ea": [], "members": [], "children": [{"name": "Fred Mascull", "title": "Global Trove & Ops Lead", "ea": [{"name": "Ebony Pugh", "title": "Global Trove & Ops EA 2IC"}, {"name": "Jacinta Muller", "title": "Global Trove & Ops EA"}], "members": [], "children": [{"name": "Rick Ohlmeyer", "title": "Licensing", "ea": [], "members": [], "children": [{"name": "Melissa Simpson", "title": "Licensing EA", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": false}, {"name": "-vacant-", "title": "Finance", "ea": [], "members": [], "children": [{"name": "Yvette Brown", "title": "Finance Assistance", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Ketsia Hart", "title": "Finance EA", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": true}, {"name": "Jessamy Allaway", "title": "HR Administration Lead", "ea": [], "members": [], "children": [{"name": "Breanna Millar", "title": "HR Administration", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": false}, {"name": "Customer Service", "title": "(team)", "ea": [], "members": [{"name": "Aleisha Trewarn", "title": ""}, {"name": "Megan Pollard", "title": ""}, {"name": "Ebony Pugh", "title": ""}], "children": [], "vacant": false}], "vacant": false}], "vacant": false}, {"name": "Systems", "title": "Department", "ea": [], "members": [], "children": [{"name": "Jotham Grace", "title": "Systems Lead", "ea": [{"name": "Ketsia Hart", "title": "Systems EA"}], "members": [], "children": [{"name": "Rexx Chippindall", "title": "Systems Support", "ea": [], "members": [], "children": [], "vacant": false}, {"name": "Huxley Joyce", "title": "Systems Support", "ea": [], "members": [], "children": [], "vacant": false}], "vacant": false}], "vacant": false}, {"name": "Trove", "title": "Department", "ea": [], "members": [], "children": [{"name": "Oliver Kennard", "title": "Trove Lead", "ea": [], "members": [], "children": [{"name": "Release Planning", "title": "(team)", "ea": [], "members": [{"name": "Bill Baker", "title": ""}, {"name": "Jorge Boakes", "title": ""}, {"name": "Sarah Davis", "title": ""}, {"name": "Tessa Hales", "title": ""}, {"name": "Rinah Vellacott", "title": ""}], "children": [], "vacant": false}, {"name": "-vacant-", "title": "Trove Development", "ea": [], "members": [], "children": [], "vacant": true}, {"name": "Jessamy Allaway", "title": "Classification Team Lead", "ea": [], "members": [], "children": [{"name": "Classification Team", "title": "(team)", "ea": [], "members": [{"name": "Lucy McCalman", "title": ""}, {"name": "Toby Hill", "title": ""}, {"name": "Doug Reynolds", "title": ""}, {"name": "Jonnie White", "title": ""}], "children": [], "vacant": false}], "vacant": false}], "vacant": false}], "vacant": false}], "vacant": false}], "vacant": false};
-</script>
-<script>
-(function () {
-  "use strict";
-
-  const chartEl = document.getElementById("chart");
-  const searchEl = document.getElementById("search");
-  const matchCountEl = document.getElementById("matchCount");
-
-  function esc(s) {
-    return (s || "").replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  // The only setting: NÖRDIQ's Apps Script address.
+  // The /a/macros/borgandoverstrom.com/ form makes Google use the work account.
+  var APP_URL = "https://script.google.com/a/macros/borgandoverstrom.com/s/AKfycbw-p5CHh7YU9GzUf3aHwT4XNzOpgoZ7BB-mS0yVlqtp5BsgcRgZs8TO4yTI6zCfqYiKOQ/exec";
+  document.getElementById("go").href = APP_URL;
+  /* ORIGINAL (v1), kept for reference: always jumped straight to NÖRDIQ, which stopped browsers offering "Install".
+  setTimeout(function(){ location.href = APP_URL; }, 250);
+  */
+  // v2: only jump straight in when opened as the installed app. In a normal browser tab, show "Install" first.
+  var installed = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (installed) {
+    setTimeout(function(){ location.href = APP_URL; }, 150);
+  } else {
+    var msg = document.getElementById("msg"), how = document.getElementById("how"), btn = document.getElementById("install");
+    msg.textContent = "Install NÖRDIQ to get the app icon, or open it in this tab.";
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    how.hidden = false;
+    how.innerHTML = ios
+      ? "iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>."
+      : "Laptop: click the install icon at the right of the address bar.<br>Android: ⋮ → <b>Install app</b>.";
+    var deferred = null;
+    window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; btn.hidden = false; });
+    btn.addEventListener("click", function(){ if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; }); } });
+    window.addEventListener("appinstalled", function(){ msg.textContent = "Installed. Open NÖRDIQ from your apps."; btn.hidden = true; });
   }
-
-  function isVacant(name) {
-    return /vacant/i.test(name || "");
-  }
-
-  // Count total headcount under a node (for the badge), including EAs and members.
-  function countHeads(node) {
-    let c = 0;
-    if (node.name && !isVacant(node.name)) c += 1;
-    (node.ea || []).forEach(function (e) { if (!isVacant(e.name)) c += 1; });
-    (node.members || []).forEach(function (m) { if (!isVacant(m.name)) c += 1; });
-    (node.children || []).forEach(function (ch) { c += countHeads(ch); });
-    return c;
-  }
-
-  let nodeId = 0;
-
-  function buildNode(node, depth) {
-    const li = document.createElement("li");
-    const wrapper = document.createElement("div");
-    wrapper.className = "node";
-
-    const hasKids = (node.children && node.children.length > 0);
-    const id = "n" + (nodeId++);
-
-    const row = document.createElement("div");
-    row.className = "node-row" + (hasKids ? "" : " no-children") + (depth > 1 ? " collapsed" : "");
-    row.setAttribute("tabindex", "0");
-    row.setAttribute("data-searchable", (node.name + " " + node.title).toLowerCase());
-    row.id = id;
-
-    const twisty = document.createElement("span");
-    twisty.className = "twisty";
-    twisty.textContent = hasKids ? "▾" : "";
-    row.appendChild(twisty);
-
-    const textEl = document.createElement("div");
-    textEl.className = "ntext";
-
-    const nameEl = document.createElement("div");
-    nameEl.className = "nname" + (isVacant(node.name) ? " vacant" : "");
-    nameEl.innerHTML = esc(node.name);
-
-    if (hasKids) {
-      const heads = countHeads(node);
-      const badge = document.createElement("span");
-      badge.className = "badge";
-      badge.textContent = heads + (heads === 1 ? " person" : " people");
-      nameEl.appendChild(badge);
-    }
-    textEl.appendChild(nameEl);
-
-    if (node.title) {
-      const titleEl = document.createElement("div");
-      titleEl.className = "ntitle";
-      titleEl.innerHTML = esc(node.title);
-      textEl.appendChild(titleEl);
-    }
-    row.appendChild(textEl);
-    wrapper.appendChild(row);
-
-    // EA rows
-    (node.ea || []).forEach(function (e) {
-      const eaRow = document.createElement("div");
-      eaRow.className = "ea-row";
-      eaRow.setAttribute("data-searchable", (e.name + " " + (e.title || "")).toLowerCase());
-      eaRow.innerHTML = "<span>" + esc(e.name) + "</span>" +
-        (e.title ? "<span class='ea-title'>" + esc(e.title) + "</span>" : "");
-      wrapper.appendChild(eaRow);
-    });
-
-    // Flat member chips (teams without individual sub-hierarchy)
-    if (node.members && node.members.length) {
-      const box = document.createElement("div");
-      box.className = "members-box";
-      node.members.forEach(function (m) {
-        const chip = document.createElement("span");
-        chip.className = "member-chip";
-        chip.setAttribute("data-searchable", (m.name + " " + (m.title || "")).toLowerCase());
-        chip.innerHTML = esc(m.name) + (m.title ? "<span class='mtitle'>" + esc(m.title) + "</span>" : "");
-        box.appendChild(chip);
-      });
-      wrapper.appendChild(box);
-    }
-
-    li.appendChild(wrapper);
-
-    if (hasKids) {
-      const ul = document.createElement("ul");
-      ul.className = "tree";
-      node.children.forEach(function (ch) {
-        ul.appendChild(buildNode(ch, depth + 1));
-      });
-      wrapper.appendChild(ul);
-
-      function toggle() {
-        row.classList.toggle("collapsed");
-      }
-      row.addEventListener("click", toggle);
-      row.addEventListener("keydown", function (ev) {
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); }
-      });
-    }
-
-    return li;
-  }
-
-  function render() {
-    const rootUl = document.createElement("ul");
-    rootUl.className = "tree";
-    rootUl.appendChild(buildNode(ORG_DATA, 0));
-    chartEl.innerHTML = "";
-    chartEl.appendChild(rootUl);
-  }
-
-  render();
-
-  document.getElementById("expandAll").addEventListener("click", function () {
-    document.querySelectorAll(".node-row.collapsed").forEach(function (r) { r.classList.remove("collapsed"); });
-  });
-  document.getElementById("collapseAll").addEventListener("click", function () {
-    document.querySelectorAll(".node-row").forEach(function (r, i) {
-      if (i > 0) r.classList.add("collapsed");
-    });
-  });
-  document.getElementById("printBtn").addEventListener("click", function () {
-    document.querySelectorAll(".node-row.collapsed").forEach(function (r) { r.classList.remove("collapsed"); });
-    window.print();
-  });
-
-  // --- Search ---
-  function clearHighlights() {
-    document.querySelectorAll("mark").forEach(function (m) {
-      const parent = m.parentNode;
-      parent.replaceChild(document.createTextNode(m.textContent), m);
-      parent.normalize();
-    });
-  }
-
-  function highlight(el, query) {
-    // Only highlight direct text-bearing leaf elements to avoid double-processing.
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-    const textNodes = [];
-    let n;
-    while ((n = walker.nextNode())) textNodes.push(n);
-    textNodes.forEach(function (tn) {
-      const idx = tn.nodeValue.toLowerCase().indexOf(query);
-      if (idx === -1) return;
-      const before = tn.nodeValue.slice(0, idx);
-      const match = tn.nodeValue.slice(idx, idx + query.length);
-      const after = tn.nodeValue.slice(idx + query.length);
-      const frag = document.createDocumentFragment();
-      frag.appendChild(document.createTextNode(before));
-      const mark = document.createElement("mark");
-      mark.textContent = match;
-      frag.appendChild(mark);
-      frag.appendChild(document.createTextNode(after));
-      tn.parentNode.replaceChild(frag, tn);
-    });
-  }
-
-  function runSearch() {
-    const q = searchEl.value.trim().toLowerCase();
-    clearHighlights();
-
-    // Reset visibility
-    document.querySelectorAll("li").forEach(function (li) { li.classList.remove("hidden"); });
-
-    if (!q) {
-      matchCountEl.textContent = "";
-      return;
-    }
-
-    let matches = 0;
-    document.querySelectorAll("li").forEach(function (li) {
-      const wrapper = li.querySelector(":scope > .node");
-      if (!wrapper) return;
-      const row = wrapper.querySelector(":scope > .node-row");
-      const searchableEls = wrapper.querySelectorAll("[data-searchable]");
-      let liMatches = false;
-      searchableEls.forEach(function (el) {
-        if (el.getAttribute("data-searchable").indexOf(q) !== -1) {
-          liMatches = true;
-        }
-      });
-      if (liMatches) {
-        matches++;
-        // reveal ancestors
-        let anc = li.parentElement;
-        while (anc) {
-          if (anc.tagName === "LI") {
-            anc.classList.remove("hidden");
-            const ancRow = anc.querySelector(":scope > .node > .node-row");
-            if (ancRow) ancRow.classList.remove("collapsed");
-          }
-          if (anc.tagName === "UL" && anc.classList.contains("tree")) {
-            const parentLi = anc.closest("li");
-            if (parentLi) {
-              const parentRow = parentLi.querySelector(":scope > .node > .node-row");
-              if (parentRow) parentRow.classList.remove("collapsed");
-            }
-          }
-          anc = anc.parentElement;
-        }
-        if (row) row.classList.remove("collapsed");
-        highlight(wrapper, q);
-      } else {
-        li.classList.add("hidden");
-      }
-    });
-
-    // Second pass: unhide any li that has a visible descendant match even if it itself doesn't match
-    document.querySelectorAll("li.hidden").forEach(function (li) {
-      const hasVisibleDescendant = li.querySelector("li:not(.hidden)");
-      if (hasVisibleDescendant) li.classList.remove("hidden");
-    });
-
-    matchCountEl.textContent = matches + (matches === 1 ? " match" : " matches");
-  }
-
-  let debounceT;
-  searchEl.addEventListener("input", function () {
-    clearTimeout(debounceT);
-    debounceT = setTimeout(runSearch, 120);
-  });
-})();
-
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
 </html>
